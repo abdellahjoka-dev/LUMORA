@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);let selected=null;let adConfig={url:"",detail:false,cardWatch:false,modalWatch:false};
-function openAd(){if(adConfig.url){const w=window.open(adConfig.url,"_blank","noopener,noreferrer");if(!w)location.href=adConfig.url}}
+function openAd(){if(adConfig.url){const w=window.open(adConfig.url,"_blank");if(w)w.opener=null}}
 function show(id){$(id).classList.add("open")}function hide(id){$(id).classList.remove("open")}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll(".overlay").forEach(o=>o.onclick=e=>{if(e.target===o)hide(o.id)});$("adminOpen").onclick=()=>show("admin");
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}

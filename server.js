@@ -47,7 +47,7 @@ function cleanMovie(body) {
   let p, e;
   try { p = new URL(poster); e = new URL(embed); } catch { throw new Error("Invalid URL"); }
   if (![ "https:" ].includes(p.protocol)) throw new Error("Poster must use HTTPS");
-  if (p.hostname !== "lumora-q55u.onrender.com" && !p.pathname.startsWith("/api/posters/")) throw new Error("Poster image must be uploaded to LUMORA");
+  if (p.hostname !== "lumora-q55u.onrender.com" || !p.pathname.startsWith("/api/posters/")) throw new Error("Poster image must be uploaded to LUMORA");
   if (!["https:"].includes(e.protocol) || !["ok.ru", "www.ok.ru", "odnoklassniki.ru", "www.odnoklassniki.ru"].includes(e.hostname) || !e.pathname.startsWith("/videoembed/")) {
     throw new Error("Only official OK.ru videoembed links are allowed");
   }
@@ -137,7 +137,7 @@ app.post("/api/admin/posters", requireAdmin, express.raw({ type: ["image/jpeg", 
   try {
     const id = crypto.randomUUID();
     await pool.query("INSERT INTO poster_images (id, mime_type, image_data) VALUES ($1,$2,$3)", [id, mime, req.body]);
-    res.status(201).json({ url: `${req.protocol}://${req.get("host")}/api/posters/${id}` });
+    res.status(201).json({ url: `https://${req.get("host")}/api/posters/${id}` });
   } catch (e) { console.error(e); res.status(503).json({ error: "Could not save poster image" }); }
 });
 app.post("/api/admin/movies", requireAdmin, async (req, res) => {

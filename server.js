@@ -81,6 +81,8 @@ async function initDb() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS movies_published_created_idx ON movies (published, created_at DESC);
+    CREATE TABLE IF NOT EXISTS ad_settings (id INTEGER PRIMARY KEY CHECK (id=1), url TEXT NOT NULL DEFAULT '', show_detail BOOLEAN NOT NULL DEFAULT FALSE, show_card_watch BOOLEAN NOT NULL DEFAULT FALSE, show_modal_watch BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+    INSERT INTO ad_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
     CREATE TABLE IF NOT EXISTS poster_images (
       id TEXT PRIMARY KEY,
       mime_type TEXT NOT NULL,
@@ -100,6 +102,9 @@ app.get("/api/posters/:id", async (req, res) => {
     res.set({ "Content-Type": rows[0].mime_type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
     res.send(rows[0].image_data);
   } catch { res.status(503).end(); }
+});
+app.get("/api/ad-settings", async (_req, res) => {
+  try { const { rows } = await pool.query("SELECT url, show_detail, show_card_watch, show_modal_watch FROM ad_settings WHERE id=1"); const a=rows[0]||{}; res.json({url:a.url||"",detail:!!a.show_detail,cardWatch:!!a.show_card_watch,modalWatch:!!a.show_modal_watch}); } catch { res.status(503).json({error:"Ad settings unavailable"}); }
 });
 app.get("/api/movies", async (_req, res) => {
   try {
@@ -123,6 +128,9 @@ app.post("/api/admin/logout", requireAdmin, (_req, res) => {
 app.get("/api/admin/movies", requireAdmin, async (_req, res) => {
   const { rows } = await pool.query("SELECT * FROM movies ORDER BY created_at DESC");
   res.json(rows);
+});
+app.put("/api/admin/ad-settings", requireAdmin, async (req,res) => {
+  try { const url=String(req.body.url||"").trim(); if(url){const u=new URL(url);if(u.protocol!=="https:")throw new Error("Smartlink must use HTTPS");} const detail=!!req.body.detail, cardWatch=!!req.body.cardWatch, modalWatch=!!req.body.modalWatch; await pool.query("UPDATE ad_settings SET url=$1, show_detail=$2, show_card_watch=$3, show_modal_watch=$4, updated_at=NOW() WHERE id=1",[url,detail,cardWatch,modalWatch]); res.json({ok:true}); } catch(e){res.status(400).json({error:e.message||"Invalid Smartlink"});}
 });
 app.post("/api/admin/posters", requireAdmin, express.raw({ type: ["image/jpeg", "image/png", "image/webp", "image/gif"], limit: "3mb" }), async (req, res) => {
   const mime = req.headers["content-type"];

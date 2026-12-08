@@ -43,10 +43,11 @@ function cleanMovie(body) {
   const description = String(body.description || "").trim().slice(0, 2500);
   const poster = String(body.poster || "").trim();
   const embed = String(body.embed || "").trim();
-  if (!title || !poster || !embed) throw new Error("Title, poster URL and OK.ru embed URL are required");
+  if (!title || !poster || !embed) throw new Error("Title, poster image and OK.ru embed URL are required");
   let p, e;
   try { p = new URL(poster); e = new URL(embed); } catch { throw new Error("Invalid URL"); }
-  if (!["https:"].includes(p.protocol)) throw new Error("Poster must use HTTPS");
+  if (![ "https:" ].includes(p.protocol)) throw new Error("Poster must use HTTPS");
+  if (p.hostname !== "lumora-q55u.onrender.com" && !p.pathname.startsWith("/api/posters/")) throw new Error("Poster image must be uploaded to LUMORA");
   if (!["https:"].includes(e.protocol) || !["ok.ru", "www.ok.ru", "odnoklassniki.ru", "www.odnoklassniki.ru"].includes(e.hostname) || !e.pathname.startsWith("/videoembed/")) {
     throw new Error("Only official OK.ru videoembed links are allowed");
   }
@@ -80,11 +81,25 @@ async function initDb() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS movies_published_created_idx ON movies (published, created_at DESC);
+    CREATE TABLE IF NOT EXISTS poster_images (
+      id TEXT PRIMARY KEY,
+      mime_type TEXT NOT NULL,
+      image_data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 }
 app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, service: "LUMORA" }); }
   catch { res.status(503).json({ ok: false, service: "LUMORA" }); }
+});
+app.get("/api/posters/:id", async (req, res) => {
+  try {
+    const { rows } = await pool.query("SELECT mime_type, image_data FROM poster_images WHERE id=$1", [req.params.id]);
+    if (!rows[0]) return res.status(404).end();
+    res.set({ "Content-Type": rows[0].mime_type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+    res.send(rows[0].image_data);
+  } catch { res.status(503).end(); }
 });
 app.get("/api/movies", async (_req, res) => {
   try {
@@ -108,6 +123,22 @@ app.post("/api/admin/logout", requireAdmin, (_req, res) => {
 app.get("/api/admin/movies", requireAdmin, async (_req, res) => {
   const { rows } = await pool.query("SELECT * FROM movies ORDER BY created_at DESC");
   res.json(rows);
+});
+app.post("/api/admin/posters", requireAdmin, express.raw({ type: ["image/jpeg", "image/png", "image/webp", "image/gif"], limit: "3mb" }), async (req, res) => {
+  const mime = req.headers["content-type"];
+  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "Choose a valid image file" });
+  const signatures = {
+    "image/jpeg": req.body.length >= 3 && req.body[0] === 0xff && req.body[1] === 0xd8 && req.body[2] === 0xff,
+    "image/png": req.body.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])),
+    "image/webp": req.body.length >= 12 && req.body.toString("ascii", 0, 4) === "RIFF" && req.body.toString("ascii", 8, 12) === "WEBP",
+    "image/gif": ["GIF87a", "GIF89a"].includes(req.body.toString("ascii", 0, 6))
+  };
+  if (!signatures[mime]) return res.status(415).json({ error: "Unsupported or invalid image file" });
+  try {
+    const id = crypto.randomUUID();
+    await pool.query("INSERT INTO poster_images (id, mime_type, image_data) VALUES ($1,$2,$3)", [id, mime, req.body]);
+    res.status(201).json({ url: `${req.protocol}://${req.get("host")}/api/posters/${id}` });
+  } catch (e) { console.error(e); res.status(503).json({ error: "Could not save poster image" }); }
 });
 app.post("/api/admin/movies", requireAdmin, async (req, res) => {
   try {

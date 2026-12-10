@@ -8,3 +8,6 @@ main{max-width:100%;margin:30px auto;padding:0 22px}.movies{display:flex;align-i
 @media(max-width:600px){main{margin:18px auto;padding:0 12px}.movies{gap:22px;padding:14px 7px 68px}.movie{flex:0 0 68vw;max-width:245px}.demo-copy strong{font-size:24px}.demo-tag{font-size:7px}.demo-art{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,#ffffff25)}.movie h3{font-size:14px}}
 
 .demo-player-note{height:100%;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:#eac777;background:radial-gradient(ellipse at center,#3a2a12 0,#090909 70%);font-size:15px;line-height:1.7}.detail>img.hidden{display:none}
+
+/* Clear poster picker and publish action */
+.upload-label{min-height:175px;display:flex;align-items:center;justify-content:center;margin:10px 0 6px;padding:12px;border:1px dashed #c49a50;background:#17130d;cursor:pointer}.poster-placeholder{text-align:center;color:#eac777;font-size:17px;line-height:2}.poster-preview{width:auto;height:150px;max-width:100%;margin:0 auto;object-fit:contain;border:0}.admin input[type=file]{font-size:12px}.admin #saveMovie{width:100%;min-height:44px;font-size:15px;letter-spacing:.4px}

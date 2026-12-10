@@ -53,6 +53,7 @@ function cleanMovie(body) {
   }
   return { title, description, poster: p.href, embed: e.href };
 }
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet({
   crossOriginEmbedderPolicy: false,

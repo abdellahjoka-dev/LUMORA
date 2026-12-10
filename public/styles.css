@@ -11,3 +11,17 @@ main{max-width:100%;margin:30px auto;padding:0 22px}.movies{display:flex;align-i
 
 /* Clear poster picker and publish action */
 .upload-label{min-height:175px;display:flex;align-items:center;justify-content:center;margin:10px 0 6px;padding:12px;border:1px dashed #c49a50;background:#17130d;cursor:pointer}.poster-placeholder{text-align:center;color:#eac777;font-size:17px;line-height:2}.poster-preview{width:auto;height:150px;max-width:100%;margin:0 auto;object-fit:contain;border:0}.admin input[type=file]{font-size:12px}.admin #saveMovie{width:100%;min-height:44px;font-size:15px;letter-spacing:.4px}
+
+
+/* LUMORA vertical poster grid with soft gold edge glow */
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));align-items:start;gap:24px;overflow:visible;padding:14px 8px 40px;scroll-snap-type:none}
+.movie{min-width:0;width:100%;flex:none;scroll-snap-align:none;background:#101010;border:1px solid #9a7138;border-radius:10px;overflow:hidden;box-shadow:0 0 7px #d9a84955,0 0 17px #d9a84933,0 8px 22px #000;perspective:none;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#191919;border-radius:0;transform:none;box-shadow:none;transition:filter .25s ease}
+.movie:hover{transform:translateY(-4px);border-color:#f0c46b;box-shadow:0 0 9px #f0c46b99,0 0 24px #d9a84977,0 12px 28px #000}
+.movie:hover .poster{transform:none;box-shadow:none;filter:brightness(1.06)}
+.movie h3{font-size:15px;margin:12px 10px;min-height:34px}
+.actions{display:flex;gap:8px;padding:0 10px 12px}
+.demo-art{transform:none;-webkit-box-reflect:none;box-shadow:0 0 8px #d9a84966,0 0 22px #d9a84944}
+.demo-movie:hover .demo-art{transform:translateY(-3px);box-shadow:0 0 12px #f0c76cbb,0 0 28px #e6b95d88}
+@media(max-width:600px){main{margin:18px auto;padding:0 12px}.movies{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:12px 4px 32px}.movie{width:100%;max-width:none;flex:none}.movie h3{font-size:13px}.actions{padding:0 8px 10px}.actions button{padding:9px 5px;font-size:12px}}

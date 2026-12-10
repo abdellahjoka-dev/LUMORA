@@ -108,7 +108,7 @@ app.get("/api/ad-settings", async (_req, res) => {
 });
 app.get("/api/movies", async (_req, res) => {
   try {
-    const { rows } = await pool.query("SELECT id, title, description, poster, created_at FROM movies WHERE published = TRUE ORDER BY created_at DESC");
+    const { rows } = await pool.query("SELECT id, title, description, poster, embed, created_at FROM movies WHERE published = TRUE ORDER BY created_at DESC");
     res.json(rows);
   } catch (e) { console.error(e); res.status(503).json({ error: "Movie catalogue temporarily unavailable" }); }
 });

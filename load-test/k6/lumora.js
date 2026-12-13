@@ -93,6 +93,8 @@ export function handleSummary(data) {
   return {
     'lumora-load-summary.json': JSON.stringify({
       test: 'LUMORA staged virtual-user load test',
+      runId: __ENV.GITHUB_RUN_ID || null,
+      generatedAt: new Date().toISOString(),
       maxVUs,
       site: baseSite,
       api: baseApi,

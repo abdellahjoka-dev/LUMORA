@@ -1,0 +1,61 @@
+name: LUMORA real load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_vus:
+        description: "Maximum simultaneous virtual visitors (start small)"
+        required: true
+        default: "10"
+        type: string
+  push:
+    paths:
+      - ".github/workflows/lumora-load-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lumora-production-load-test
+  cancel-in-progress: false
+
+jobs:
+  load-test:
+    name: Run real k6 traffic against LUMORA
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out LUMORA
+        uses: actions/checkout@v4
+
+      - name: Validate test size
+        env:
+          MAX_VUS: ${{ inputs.max_vus || '10' }}
+        run: |
+          case "$MAX_VUS" in
+            ''|*[!0-9]*) echo "Enter a whole number from 1 to 100."; exit 1 ;;
+          esac
+          if [ "$MAX_VUS" -lt 1 ] || [ "$MAX_VUS" -gt 100 ]; then
+            echo "This free, single-runner setup is limited to 100 VUs per run."
+            exit 1
+          fi
+          echo "MAX_VUS=$MAX_VUS" >> "$GITHUB_ENV"
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run real load test
+        run: k6 run load-test/k6/lumora.js
+        env:
+          MAX_VUS: ${{ inputs.max_vus || '10' }}
+          SITE_URL: https://lumora-77l.pages.dev
+          API_URL: https://lumora-q55u.onrender.com
+
+      - name: Save k6 report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumora-k6-report
+          path: lumora-load-summary.json
+          if-no-files-found: warn
+          retention-days: 14

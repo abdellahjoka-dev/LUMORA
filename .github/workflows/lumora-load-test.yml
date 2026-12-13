@@ -4,13 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       max_vus:
-        description: "Maximum simultaneous virtual visitors (start small)"
+        description: "Maximum simultaneous virtual visitors"
         required: true
         default: "10"
         type: string
-  push:
-    paths:
-      - ".github/workflows/lumora-load-test.yml"
 
 permissions:
   contents: read
@@ -27,7 +24,6 @@ jobs:
     steps:
       - name: Check out LUMORA
         uses: actions/checkout@v4
-
       - name: Validate test size
         env:
           MAX_VUS: ${{ inputs.max_vus || '10' }}
@@ -39,18 +35,14 @@ jobs:
             echo "This free, single-runner setup is limited to 100 VUs per run."
             exit 1
           fi
-          echo "MAX_VUS=$MAX_VUS" >> "$GITHUB_ENV"
-
       - name: Install k6
         uses: grafana/setup-k6-action@v1
-
       - name: Run real load test
         run: k6 run load-test/k6/lumora.js
         env:
           MAX_VUS: ${{ inputs.max_vus || '10' }}
           SITE_URL: https://lumora-77l.pages.dev
           API_URL: https://lumora-q55u.onrender.com
-
       - name: Save k6 report
         if: always()
         uses: actions/upload-artifact@v4

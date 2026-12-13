@@ -58,10 +58,10 @@ app.disable("x-powered-by");
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: { directives: {
-    defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+    defaultSrc: ["'self'"], scriptSrc: ["'self'", "https://sufae.com", "https://carwheelcn.com"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
     fontSrc: ["'self'", "https://fonts.gstatic.com"], imgSrc: ["'self'", "data:", "https:"],
-    frameSrc: ["https://ok.ru", "https://www.ok.ru", "https://odnoklassniki.ru", "https://www.odnoklassniki.ru"],
-    connectSrc: ["'self'"], objectSrc: ["'none'"], baseUri: ["'self'"], upgradeInsecureRequests: []
+    frameSrc: ["https://ok.ru", "https://www.ok.ru", "https://odnoklassniki.ru", "https://www.odnoklassniki.ru", "https:"],
+    connectSrc: ["'self'", "https://sufae.com", "https://carwheelcn.com"], objectSrc: ["'none'"], baseUri: ["'self'"], upgradeInsecureRequests: []
   }}
 }));
 app.use(compression());

@@ -1,0 +1,44 @@
+name: LUMORA real browser visitor test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lumora-browser-test.yml'
+      - 'load-test/browser/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lumora-browser-visitor-test
+  cancel-in-progress: false
+
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser-based test visitors
+        env:
+          SITE_URL: https://lumora-77l.pages.dev
+          API_URL: https://lumora-q55u.onrender.com
+          TEST_VISITORS: '3'
+        run: node load-test/browser/visit.js
+      - name: Upload browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumora-browser-visitor-report
+          path: lumora-browser-report.json
+          if-no-files-found: warn
+          retention-days: 14

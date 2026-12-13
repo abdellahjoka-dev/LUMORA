@@ -11,6 +11,8 @@ const productionAllowed = __ENV.ALLOW_PRODUCTION_STRESS === 'true';
 const errors = new Rate('lumora_http_errors');
 const catalogueLatency = new Trend('lumora_catalogue_ms', true);
 const healthLatency = new Trend('lumora_health_ms', true);
+const adSettingsLatency = new Trend('lumora_ad_settings_ms', true);
+const adConfigErrors = new Rate('lumora_ad_config_errors');
 
 if (maxVUs > 100 && !productionAllowed) {
   throw new Error('Safety stop: set ALLOW_PRODUCTION_STRESS=true only after approving a controlled production test window.');
@@ -32,23 +34,56 @@ export const options = {
     http_req_failed: ['rate<0.02'],
     http_req_duration: ['p(95)<3000'],
     lumora_http_errors: ['rate<0.02'],
+    lumora_ad_config_errors: ['rate<0.02'],
     lumora_catalogue_ms: ['p(95)<3000'],
   },
 };
 
 export function setup() {
   const ad = http.get(baseApi + '/api/ad-settings', { tags: { test_type: 'ad_config' }, timeout: '15s' });
-  const parsed = ad.status === 200 ? ad.json() : null;
-  check(ad, {
-    'ad settings endpoint responds': r => r.status === 200,
-    'ad settings returns JSON': r => (r.headers['Content-Type'] || '').includes('application/json'),
-  });
-  if (parsed) {
-    console.log('Ad configuration: ' + (parsed.url ? 'Smartlink configured' : 'no Smartlink') +
-      '; placements: ' + ['detail', 'cardWatch', 'modalWatch'].filter(k => !!parsed[k]).join(', '));
+  adSettingsLatency.add(ad.timings.duration);
+  let parsed = null;
+  try { if (ad.status === 200) parsed = ad.json(); } catch (_) {}
+  const smartlinkConfigured = !!(parsed && typeof parsed.url === 'string' && parsed.url.trim());
+  let smartlinkHttps = false;
+  let smartlinkHost = null;
+  if (smartlinkConfigured) {
+    try {
+      const u = new URL(parsed.url);
+      smartlinkHttps = u.protocol === 'https:';
+      smartlinkHost = u.hostname;
+    } catch (_) {}
   }
-  // Deliberately do not open/click ad links: this must not create artificial impressions.
-  return { adSettingsStatus: ad.status };
+  const placements = {
+    detail: !!(parsed && parsed.detail),
+    cardWatch: !!(parsed && parsed.cardWatch),
+    modalWatch: !!(parsed && parsed.modalWatch),
+  };
+  const activePlacements = Object.keys(placements).filter(k => placements[k]);
+  const checksOK = {
+    endpoint: ad.status === 200,
+    json: !!parsed && (ad.headers['Content-Type'] || '').includes('application/json'),
+    smartlink: smartlinkConfigured,
+    https: smartlinkHttps,
+    placement: activePlacements.length > 0,
+  };
+  const configValid = Object.values(checksOK).every(Boolean);
+  adConfigErrors.add(!configValid);
+  check(ad, {
+    'ad settings endpoint responds': () => checksOK.endpoint,
+    'ad settings returns JSON': () => checksOK.json,
+    'Adsterra Smartlink is configured': () => checksOK.smartlink,
+    'Smartlink uses HTTPS': () => checksOK.https,
+    'at least one ad placement is enabled': () => checksOK.placement,
+  });
+  console.log('Ad integration diagnostics: ' + JSON.stringify({
+    configValid, smartlinkConfigured, smartlinkHttps, smartlinkHost, activePlacements
+  }));
+  // Do not request/click Smartlink URLs: synthetic ad traffic can violate network rules.
+  return {
+    adSettingsStatus: ad.status,
+    adDiagnostics: { configValid, smartlinkConfigured, smartlinkHttps, smartlinkHost, placements, activePlacements, checks: checksOK }
+  };
 }
 
 export default function () {

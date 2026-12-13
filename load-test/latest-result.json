@@ -1,114 +1,81 @@
 {
   "test": "LUMORA staged virtual-user load test",
-  "runId": "49164642846",
-  "generatedAt": "2026-12-13T21:15:51.007Z",
-  "maxVUs": 10,
+  "runId": "49165855329",
+  "generatedAt": "2026-12-13T21:27:06.842Z",
+  "maxVUs": 5,
   "site": "https://lumora-77l.pages.dev",
   "api": "https://lumora-q55u.onrender.com",
   "adSettingsHttpStatus": 200,
   "note": "Ad settings were checked without clicking ads. HTTP/iframe checks do not prove ad impressions or video playback.",
   "metrics": {
+    "lumora_catalogue_ms": {
+      "thresholds": {
+        "p(95)<3000": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 221.41081239366517,
+        "min": 159.875705,
+        "med": 172.184829,
+        "max": 796.426644,
+        "p(90)": 386.807424,
+        "p(95)": 454.914712
+      }
+    },
     "data_sent": {
       "type": "counter",
       "contains": "data",
       "values": {
-        "count": 2286194,
-        "rate": 18925.984064876087
-      }
-    },
-    "lumora_health_ms": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "max": 801.501484,
-        "p(90)": 676.5435456,
-        "p(95)": 748.7928187,
-        "avg": 361.1542998571428,
-        "min": 114.637109,
-        "med": 332.1991465
-      }
-    },
-    "http_req_waiting": {
-      "contains": "time",
-      "values": {
-        "avg": 381.51542466781376,
-        "min": 17.258716,
-        "med": 263.2765605,
-        "max": 1579.466063,
-        "p(90)": 948.6800845000012,
-        "p(95)": 1101.2957071
-      },
-      "type": "trend"
-    },
-    "iterations": {
-      "type": "counter",
-      "contains": "default",
-      "values": {
-        "count": 373,
-        "rate": 3.087835965013809
-      }
-    },
-    "vus": {
-      "values": {
-        "value": 1,
-        "min": 0,
-        "max": 10
-      },
-      "type": "gauge",
-      "contains": "default"
-    },
-    "http_req_duration{expected_response:true}": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "max": 2159.200703,
-        "p(90)": 1203.7914482000003,
-        "p(95)": 1422.7478430500007,
-        "avg": 462.76125739242616,
-        "min": 17.429252,
-        "med": 279.39407700000004
-      }
-    },
-    "vus_max": {
-      "type": "gauge",
-      "contains": "default",
-      "values": {
-        "min": 10,
-        "max": 10,
-        "value": 10
+        "count": 1044722,
+        "rate": 8689.023625996662
       }
     },
     "http_req_duration": {
-      "contains": "time",
-      "values": {
-        "avg": 462.76125739242616,
-        "min": 17.429252,
-        "med": 279.39407700000004,
-        "max": 2159.200703,
-        "p(90)": 1203.7914482000003,
-        "p(95)": 1422.7478430500007
-      },
       "thresholds": {
         "p(95)<3000": {
           "ok": true
         }
       },
-      "type": "trend"
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 173.01518,
+        "max": 2171.567242,
+        "p(90)": 978.9818710000003,
+        "p(95)": 1235.5573048,
+        "avg": 342.1456517547169,
+        "min": 14.449418
+      }
     },
-    "lumora_catalogue_ms": {
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.9989059080962801,
+        "passes": 913,
+        "fails": 1
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 561807232,
+        "rate": 4672588.7959704
+      }
+    },
+    "iteration_duration": {
       "contains": "time",
       "values": {
-        "avg": 352.94328316353864,
-        "min": 109.112033,
-        "med": 284.469724,
-        "max": 1285.472066,
-        "p(90)": 685.2008108,
-        "p(95)": 788.9825182
-      },
-      "thresholds": {
-        "p(95)<3000": {
-          "ok": true
-        }
+        "avg": 2067.9209938778286,
+        "min": 1456.114846,
+        "med": 1998.167727,
+        "max": 3376.324312,
+        "p(90)": 2722.235683,
+        "p(95)": 2918.354228
       },
       "type": "trend"
     },
@@ -118,7 +85,7 @@
       "values": {
         "rate": 0,
         "passes": 0,
-        "fails": 1161
+        "fails": 688
       },
       "thresholds": {
         "rate<0.02": {
@@ -126,96 +93,100 @@
         }
       }
     },
-    "http_reqs": {
-      "type": "counter",
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 172.837927,
+        "max": 922.480361,
+        "p(90)": 442.5636690000002,
+        "p(95)": 522.2029826,
+        "avg": 206.82286292307694,
+        "min": 14.306328
+      }
+    },
+    "vus": {
       "contains": "default",
       "values": {
-        "count": 1162,
-        "rate": 9.619478260981356
-      }
-    },
-    "http_req_tls_handshaking": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "avg": 0.39306917211703957,
+        "value": 1,
         "min": 0,
-        "med": 0,
-        "max": 87.448454,
-        "p(90)": 0,
-        "p(95)": 0
-      }
+        "max": 5
+      },
+      "type": "gauge"
     },
-    "http_req_connecting": {
+    "lumora_ad_settings_ms": {
+      "contains": "time",
+      "values": {
+        "p(95)": 185.337385,
+        "avg": 185.337385,
+        "min": 185.337385,
+        "med": 185.337385,
+        "max": 185.337385,
+        "p(90)": 185.337385
+      },
+      "type": "trend"
+    },
+    "http_req_duration{expected_response:true}": {
       "type": "trend",
       "contains": "time",
       "values": {
-        "avg": 0.14437757745266783,
-        "min": 0,
-        "med": 0,
-        "max": 12.299229,
-        "p(90)": 0,
-        "p(95)": 0
-      }
-    },
-    "http_req_receiving": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "p(95)": 481.56870790000005,
-        "avg": 81.19965584939752,
-        "min": 0.020451,
-        "med": 0.1363605,
-        "max": 921.164374,
-        "p(90)": 383.87285510000015
+        "med": 173.01518,
+        "max": 2171.567242,
+        "p(90)": 978.9818710000003,
+        "p(95)": 1235.5573048,
+        "avg": 342.1456517547169,
+        "min": 14.449418
       }
     },
     "http_req_sending": {
       "type": "trend",
       "contains": "time",
       "values": {
-        "max": 0.231028,
-        "p(90)": 0.07388700000000001,
-        "p(95)": 0.08113795000000001,
-        "avg": 0.04617687521514637,
-        "min": 0.022194,
-        "med": 0.041282
+        "max": 0.110454,
+        "p(90)": 0.067053,
+        "p(95)": 0.077874,
+        "avg": 0.03957782002902761,
+        "min": 0.01374,
+        "med": 0.034235
       }
     },
-    "checks": {
-      "contains": "default",
-      "values": {
-        "passes": 1536,
-        "fails": 0,
-        "rate": 1
-      },
-      "type": "rate"
-    },
-    "data_received": {
-      "type": "counter",
-      "contains": "data",
-      "values": {
-        "count": 948178270,
-        "rate": 7849380.598795105
-      }
-    },
-    "iteration_duration": {
+    "lumora_health_ms": {
       "type": "trend",
       "contains": "time",
       "values": {
-        "max": 4035.504557,
-        "p(90)": 3086.4268308,
-        "p(95)": 3224.4777971999997,
-        "avg": 2444.0328809222524,
-        "min": 1338.243112,
-        "med": 2443.296039
+        "min": 159.026935,
+        "med": 176.969134,
+        "max": 425.188797,
+        "p(90)": 366.6468674000001,
+        "p(95)": 398.85750219999994,
+        "avg": 222.18945299999996
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 689,
+        "rate": 5.730459661337371
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.1986492075471698,
+        "min": 0,
+        "med": 0,
+        "max": 15.136867,
+        "p(90)": 0,
+        "p(95)": 0
       }
     },
     "http_req_failed": {
       "values": {
         "rate": 0,
         "passes": 0,
-        "fails": 1162
+        "fails": 689
       },
       "thresholds": {
         "rate<0.02": {
@@ -226,16 +197,71 @@
       "contains": "default"
     },
     "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "p(90)": 0.0005142,
+        "p(95)": 0.0006082000000000001,
+        "avg": 0.33595255442670524,
+        "min": 0.000175,
+        "med": 0.000296,
+        "max": 40.916272
+      },
+      "type": "trend"
+    },
+    "http_req_receiving": {
       "type": "trend",
       "contains": "time",
       "values": {
-        "avg": 0.5896236058519775,
-        "min": 0.00017,
-        "med": 0.00024,
-        "max": 99.677567,
-        "p(90)": 0.000361,
-        "p(95)": 0.000451
+        "p(95)": 750.1805222000002,
+        "avg": 135.28321101161103,
+        "min": 0.030988,
+        "med": 0.089454,
+        "max": 1249.053332,
+        "p(90)": 581.6712114000001
       }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "avg": 0.10357924673439768,
+        "min": 0,
+        "med": 0,
+        "max": 7.047544,
+        "p(90)": 0
+      }
+    },
+    "lumora_ad_config_errors": {
+      "values": {
+        "fails": 0,
+        "rate": 1,
+        "passes": 1
+      },
+      "thresholds": {
+        "rate<0.02": {
+          "ok": false
+        }
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 5,
+        "min": 5,
+        "max": 5
+      }
+    },
+    "iterations": {
+      "values": {
+        "count": 221,
+        "rate": 1.8380719668440624
+      },
+      "type": "counter",
+      "contains": "default"
     }
   }
 }

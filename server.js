@@ -71,6 +71,16 @@ app.use("/api/admin", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardH
 
 async function initDb() {
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS lumora_telemetry (
+      id BIGSERIAL PRIMARY KEY,
+      event_type VARCHAR(48) NOT NULL,
+      test_run_id VARCHAR(80),
+      session_id VARCHAR(80),
+      detail JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS lumora_telemetry_created_idx ON lumora_telemetry (created_at DESC);
+    CREATE INDEX IF NOT EXISTS lumora_telemetry_event_idx ON lumora_telemetry (event_type, created_at DESC);
     CREATE TABLE IF NOT EXISTS movies (
       id BIGSERIAL PRIMARY KEY,
       title VARCHAR(140) NOT NULL,
@@ -92,6 +102,24 @@ async function initDb() {
     );
   `);
 }
+const TELEMETRY_EVENTS = new Set(["page_view","catalogue_loaded","catalogue_failed","detail_opened","watch_clicked","ad_popup_opened","ad_popup_blocked","player_iframe_loaded","player_iframe_error"]);
+app.post("/api/telemetry", rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req,res) => {
+  const eventType=String(req.body.eventType||"");
+  if(!TELEMETRY_EVENTS.has(eventType)) return res.status(400).json({error:"Unsupported event"});
+  const runId=String(req.body.testRunId||"").slice(0,80)||null;
+  const sessionId=String(req.body.sessionId||"").slice(0,80)||null;
+  const detail=req.body.detail && typeof req.body.detail==="object" ? JSON.stringify(req.body.detail).slice(0,2000) : "{}";
+  try { await pool.query("INSERT INTO lumora_telemetry (event_type,test_run_id,session_id,detail) VALUES ($1,$2,$3,$4::jsonb)",[eventType,runId,sessionId,detail]); res.status(202).json({ok:true}); }
+  catch(e){ console.error("Telemetry write failed",e.message); res.status(503).json({error:"Telemetry temporarily unavailable"}); }
+});
+app.get("/api/admin/analytics", requireAdmin, async (req,res) => {
+  try {
+    const hours=Math.min(168,Math.max(1,Number(req.query.hours)||24));
+    const {rows}=await pool.query("SELECT event_type, COUNT(*)::int AS count, COUNT(DISTINCT session_id)::int AS sessions FROM lumora_telemetry WHERE created_at >= NOW() - ($1::int * INTERVAL '1 hour') GROUP BY event_type ORDER BY count DESC",[hours]);
+    const failures=await pool.query("SELECT event_type, detail, created_at FROM lumora_telemetry WHERE created_at >= NOW() - ($1::int * INTERVAL '1 hour') AND event_type IN ('catalogue_failed','player_iframe_error','ad_popup_blocked') ORDER BY created_at DESC LIMIT 100",[hours]);
+    res.json({hours,events:rows,failures:failures.rows});
+  } catch(e){ console.error("Analytics read failed",e.message); res.status(503).json({error:"Analytics unavailable"}); }
+});
 app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, service: "LUMORA" }); }
   catch { res.status(503).json({ ok: false, service: "LUMORA" }); }

@@ -10,7 +10,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: lumora-production-load-test
@@ -43,6 +43,20 @@ jobs:
           MAX_VUS: ${{ inputs.max_vus || '10' }}
           SITE_URL: https://lumora-77l.pages.dev
           API_URL: https://lumora-q55u.onrender.com
+          GITHUB_RUN_ID: ${{ github.run_id }}
+      - name: Publish latest report for the dashboard
+        if: always() && hashFiles('lumora-load-summary.json') != ''
+        run: |
+          cp lumora-load-summary.json load-test/latest-result.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add load-test/latest-result.json
+          if git diff --cached --quiet; then
+            echo "Latest report is unchanged."
+          else
+            git commit -m "Publish latest LUMORA load test report"
+            git push origin HEAD:main
+          fi
       - name: Save k6 report
         if: always()
         uses: actions/upload-artifact@v4

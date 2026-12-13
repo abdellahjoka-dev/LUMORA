@@ -1,6 +1,5 @@
 const LEGACY_ORIGIN = "https://lumora-q55u.onrender.com";
 const EVENTS = new Set(["page_view","catalogue_loaded","catalogue_failed","detail_opened","watch_clicked","ad_popup_opened","ad_popup_blocked","player_iframe_loaded","player_iframe_error"]);
-const POSTER_IDS = ["06f16165-2d32-4c97-bfc1-f8c9a828a92e","105a1e11-37df-483c-b2f1-8bbc6ad8b676","2a62ee24-90a3-46c3-b72e-2844bf111a99","306cc11a-bcc0-4866-bc51-b5675e7044cd","45acf5fe-7a4f-469c-9263-ddfe88f29f95","4e8840cb-591b-4e32-9547-d2185ca4637b","5187ea10-16d6-4dd0-bde1-257e86ba03af","6c4aec54-493b-46d0-b851-c6b4d8450899","776448f7-e6b8-49e1-bcd7-e416cda857d6","88e72e97-cd23-4f75-ac1d-6d8970f3400e","a428638c-983c-4895-8753-bb65410b5030","bc47760a-b281-4209-be04-2c854330df77","bcb50a85-791f-4209-b710-50c9b536bd1e","d60ffc23-05b8-4869-8fe5-9218d988ac1d","ebd8ee94-695f-4665-89ac-ad39f72b0bdb","ec60656c-0e14-4317-9ecf-986be1ecad25"];
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status, headers:{"Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", ...headers}});
 const fail = (message, status=400) => json({error:message}, status);
 const hex = bytes => [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -57,24 +56,6 @@ export async function onRequest({request,env}) {
   if(!path.startsWith("/api/")) return fail("Not found",404);
   if(!env.DB||!env.MEDIA) return fail("Cloudflare storage bindings are not ready",503);
 
-  // One-time migration utility. Remove this branch after the poster copy is verified.
-  if(path==="/api/migrate/posters" && request.method==="POST"){
-    if(!env.MIGRATION_TOKEN || !safeEqual(request.headers.get("Authorization")||"","Bearer "+env.MIGRATION_TOKEN)) return fail("Not found",404);
-    let copied=0,failed=[];
-    for(const id of POSTER_IDS){
-      try{
-        if(await env.MEDIA.head("posters/"+id)){copied++;continue}
-        const upstream=await fetch(LEGACY_ORIGIN+"/api/posters/"+id);
-        if(!upstream.ok) throw new Error("source HTTP "+upstream.status);
-        const mime=upstream.headers.get("content-type")||"image/png";
-        const bytes=await upstream.arrayBuffer();
-        await env.MEDIA.put("posters/"+id,bytes,{httpMetadata:{contentType:mime}});
-        copied++;
-      }catch(e){failed.push({id,error:String(e.message||e)})}
-    }
-    return json({copied,failed,total:POSTER_IDS.length});
-  }
-
   if(path==="/api/health" && request.method==="GET"){
     try{await env.DB.prepare("SELECT 1 AS ok").first();return json({ok:true,service:"LUMORA",storage:"cloudflare"})}
     catch{return fail("Database unavailable",503)}
@@ -116,8 +97,8 @@ export async function onRequest({request,env}) {
     try{
       const hours=Math.min(168,Math.max(1,Number(url.searchParams.get("hours"))||24));
       const cutoff="-"+hours+" hours";
-      const events=await env.DB.prepare("SELECT event_type,COUNT(*) AS count,COUNT(DISTINCT session_id) AS sessions FROM lumora_telemetry WHERE created_at>=datetime('now',?) GROUP BY event_type ORDER BY count DESC").bind(cutoff).all();
-      const failures=await env.DB.prepare("SELECT event_type,detail,created_at FROM lumora_telemetry WHERE created_at>=datetime('now',?) AND event_type IN ('catalogue_failed','player_iframe_error','ad_popup_blocked') ORDER BY created_at DESC LIMIT 100").bind(cutoff).all();
+      const events=await env.DB.prepare("SELECT event_type,COUNT(*) AS count,COUNT(DISTINCT session_id) AS sessions FROM lumora_telemetry WHERE datetime(created_at)>=datetime('now',?) GROUP BY event_type ORDER BY count DESC").bind(cutoff).all();
+      const failures=await env.DB.prepare("SELECT event_type,detail,created_at FROM lumora_telemetry WHERE datetime(created_at)>=datetime('now',?) AND event_type IN ('catalogue_failed','player_iframe_error','ad_popup_blocked') ORDER BY created_at DESC LIMIT 100").bind(cutoff).all();
       return json({hours,events:events.results,failures:failures.results.map(x=>({...x,detail:(()=>{try{return JSON.parse(x.detail)}catch{return x.detail}})()}))});
     }catch{return fail("Analytics unavailable",503)}
   }
